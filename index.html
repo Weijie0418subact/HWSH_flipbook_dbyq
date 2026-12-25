@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 虎尾高中畢業紀念冊 — 本地電子圖庫</title>
+  <style>
+    :root {
+      --bg: #141416;
+      --surface: #1e1e22;
+      --surface-hover: #28282e;
+      --border: #32323a;
+      --text: #f2f2f5;
+      --muted: #9a9aa6;
+      --accent: #4f8cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: 10px;
+      font-weight: 400;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, input[type="number"] {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    button {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    input[type="number"] {
+      width: 72px;
+      text-align: center;
+    }
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      background: #0d0d0f;
+      display: block;
+    }
+    .card .meta {
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Lightbox Reader */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 10, 12, 0.96);
+      display: none;
+      flex-direction: column;
+    }
+    .viewer.open { display: flex; }
+    .viewer-bar {
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(20, 20, 22, 0.95);
+      gap: 10px;
+    }
+    .viewer-info { font-size: 14px; font-weight: 600; }
+    .viewer-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+    .viewer-stage img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.6);
+      background: #000;
+    }
+    .viewer-stage.spread img {
+      max-width: calc(50% - 6px);
+    }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(30, 30, 34, 0.78);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 26px;
+      width: 46px;
+      height: 72px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .nav-btn:hover { background: rgba(79, 140, 255, 0.45); }
+    .nav-prev { left: 16px; }
+    .nav-next { right: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="title">2026 虎尾高中畢業紀念冊</span>
+      <span class="subtitle">本地電子圖庫 · 共 204 頁（右翻）</span>
+    </div>
+    <div class="controls">
+      <input id="jumpInput" type="number" min="1" max="204" value="1" aria-label="跳至頁碼" />
+      <button id="jumpBtn">前往頁碼</button>
+      <a href="reader.html" style="text-decoration:none;"><button type="button">雙頁全螢幕閱讀</button></a>
+      <button id="startReadBtn" class="primary">開始閱讀</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <div id="viewer" class="viewer" role="dialog" aria-modal="true">
+    <div class="viewer-bar">
+      <div class="viewer-info" id="viewerInfo">第 1 頁 / 共 204 頁</div>
+      <div class="controls">
+        <button id="modeBtn">切換為雙頁模式</button>
+        <a id="downloadLink" download><button type="button">下載本頁</button></a>
+        <button id="closeBtn">關閉 (Esc)</button>
+      </div>
+    </div>
+    <div class="viewer-stage" id="viewerStage">
+      <div class="nav-btn nav-prev" id="prevBtn" title="下一頁 (←)">‹</div>
+      <img id="imgLeft" alt="" />
+      <img id="imgRight" alt="" style="display:none" />
+      <div class="nav-btn nav-next" id="nextBtn" title="上一頁 (→)">›</div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL = 204;
+    const pad = (n) => String(n).padStart(3, '0');
+    const src = (n) => `pages/${pad(n)}.jpg`;
+
+    const grid = document.getElementById('grid');
+    const viewer = document.getElementById('viewer');
+    const viewerStage = document.getElementById('viewerStage');
+    const viewerInfo = document.getElementById('viewerInfo');
+    const imgLeft = document.getElementById('imgLeft');
+    const imgRight = document.getElementById('imgRight');
+    const modeBtn = document.getElementById('modeBtn');
+    const downloadLink = document.getElementById('downloadLink');
+    const jumpInput = document.getElementById('jumpInput');
+
+    let currentPage = 1;
+    let spreadMode = false;
+
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= TOTAL; i++) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = src(i);
+      img.alt = `第 ${i} 頁`;
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = `第 ${i} 頁`;
+      card.appendChild(img);
+      card.appendChild(meta);
+      card.addEventListener('click', () => openViewer(i));
+      frag.appendChild(card);
+    }
+    grid.appendChild(frag);
+
+    function renderViewer() {
+      if (spreadMode && currentPage > 1 && currentPage < TOTAL) {
+        const right = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+        const left = right + 1;
+        viewerStage.classList.add('spread');
+        imgLeft.src = src(left);
+        imgLeft.style.display = left <= TOTAL ? 'block' : 'none';
+        imgRight.src = src(right);
+        imgRight.style.display = 'block';
+        viewerInfo.textContent = `第 ${right}–${Math.min(left, TOTAL)} 頁 / 共 ${TOTAL} 頁（右翻）`;
+        downloadLink.href = src(right);
+        downloadLink.download = `${pad(right)}.jpg`;
+      } else {
+        viewerStage.classList.remove('spread');
+        imgLeft.src = src(currentPage);
+        imgLeft.style.display = 'block';
+        imgRight.style.display = 'none';
+        viewerInfo.textContent = `第 ${currentPage} 頁 / 共 ${TOTAL} 頁（右翻）`;
+        downloadLink.href = src(currentPage);
+        downloadLink.download = `${pad(currentPage)}.jpg`;
+      }
+      modeBtn.textContent = spreadMode ? '切換為單頁模式' : '切換為雙頁模式';
+    }
+
+    function openViewer(page) {
+      currentPage = Math.max(1, Math.min(TOTAL, page));
+      viewer.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      renderViewer();
+    }
+
+    function closeViewer() {
+      viewer.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function step(dir) {
+      if (spreadMode && currentPage > 1 && currentPage < TOTAL) {
+        const next = dir > 0 ? currentPage + 2 : currentPage - 2;
+        currentPage = Math.max(1, Math.min(TOTAL, next));
+      } else {
+        currentPage = Math.max(1, Math.min(TOTAL, currentPage + dir));
+      }
+      renderViewer();
+    }
+
+    document.getElementById('prevBtn').onclick = () => step(1);
+    document.getElementById('nextBtn').onclick = () => step(-1);
+    document.getElementById('closeBtn').onclick = closeViewer;
+    document.getElementById('startReadBtn').onclick = () => openViewer(1);
+    document.getElementById('jumpBtn').onclick = () => {
+      const p = parseInt(jumpInput.value, 10);
+      if (!isNaN(p)) openViewer(p);
+    };
+    modeBtn.onclick = () => {
+      spreadMode = !spreadMode;
+      renderViewer();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (!viewer.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') step(1);
+      else if (e.key === 'ArrowRight') step(-1);
+      else if (e.key === 'Escape') closeViewer();
+    });
+  </script>
+</body>
+</html>
